@@ -1,5 +1,5 @@
 name: yet_another_notes_app
-description: "A new Flutter project."
+description: "Notes app with draggable snippets and switchable canvases"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -37,6 +37,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_markdown_plus: ^1.1.0
   file_picker: ^13.6.3
+  flutter_riverpod: ^3.5.0
 
 dev_dependencies:
   flutter_test:
