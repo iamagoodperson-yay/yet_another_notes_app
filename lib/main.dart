@@ -30,29 +30,6 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class SnippetView extends StatelessWidget {
-  final String? id;
-  final String contentMarkdown;
-  final String? imageUrl;
-
-  const SnippetView({super.key, required this.contentMarkdown, this.imageUrl, this.id});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(contentMarkdown),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
 
@@ -137,17 +114,14 @@ class _MyHomePageState extends State<MyHomePage> {
         title: Text("Yet another notes app"),
       ),
       body: Center(
-        child: Column(
+        child: Stack(
           children: snippets.map((snippet) {
-            // return Positioned(
-            //   left: snippet.xPosition,
-            //   top: snippet.yPosition,
-            return SizedBox(
-              child: SnippetView(
-                contentMarkdown: snippet.contentMarkdown,
-                imageUrl: snippet.imageUrl,
-                id: snippet.id,
-              ),
+            return SnippetWidget(
+              id: snippet.id,
+              contentMarkdown: snippet.contentMarkdown,
+              imageUrl: snippet.imageUrl,
+              positionX: snippet.xPosition,
+              positionY: snippet.yPosition,
             );
           }).toList()
         )
@@ -156,6 +130,79 @@ class _MyHomePageState extends State<MyHomePage> {
         onPressed: () => addSnippetDialog(context),
         tooltip: 'Add snippet',
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class SnippetWidget extends StatefulWidget {
+  final String? id;
+  final String contentMarkdown;
+  final String? imageUrl;
+  final double positionX;
+  final double positionY;
+
+  const new({
+    super.key,
+    required this.id,
+    required this.contentMarkdown,
+    required this.imageUrl,
+    required this.positionX,
+    required this.positionY
+  });
+
+  @override
+  State<SnippetWidget> createState() => _SnippetWidgetState();
+}
+
+class _SnippetWidgetState extends State<SnippetWidget> {
+  late String? id;
+  late String contentMarkdown;
+  late String? imageUrl;
+  late double positionX;
+  late double positionY;
+
+  @override
+  void initState() {
+    super.initState();
+
+    id = widget.id;
+    contentMarkdown = widget.contentMarkdown;
+    imageUrl = widget.imageUrl;
+    positionX = widget.positionX;
+    positionY = widget.positionY;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return Positioned(
+      left: positionX,
+      top: positionY,
+      child: GestureDetector(
+        onPanUpdate: (details) {
+          setState(() {
+            positionX += details.delta.dx;
+            positionY += details.delta.dy;
+            positionX = positionX.clamp(0.0, width - context.size!.width);
+            positionY = positionY.clamp(0.0, height - 100);
+          });
+        },
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // if (imageUrl != null) Image.network(imageUrl!),
+                if (imageUrl != null) Text(imageUrl!),
+                Text(contentMarkdown),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
