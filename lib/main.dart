@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 void main() {
   runApp(const MyApp());
@@ -24,19 +25,19 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
       ),
-      home: const MyHomePage(),
+      home: const CanvasPage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key});
+class CanvasPage extends StatefulWidget {
+  const CanvasPage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<CanvasPage> createState() => _CanvasPageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _CanvasPageState extends State<CanvasPage> {
   late final TextEditingController _contentController;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -56,60 +57,65 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
-  void _deleteSnippet(String id) {
-    setState(() {
-      snippets.removeWhere((snippet) => snippet.id == id);
-    });
-  }
+  void _deleteSnippet(String id) => setState(() {
+    snippets.removeWhere((snippet) => snippet.id == id);
+  });
 
-  void onPanDown(Snippet snippet) {
-    setState(() {
-      snippets.removeWhere((s) => s.id == snippet.id);
-      snippets.add(snippet);
-    });
-  }
+  void onPanDown(Snippet snippet) => setState(() {
+    snippets.removeWhere((s) => s.id == snippet.id);
+    snippets.add(snippet);
+  });
+
+  Form snippetForm(StateSetter setDialogState) => Form(
+    key: _formKey,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _contentController,
+          autofocus: true,
+          keyboardType: TextInputType.multiline,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            labelText: 'Content',
+          ),
+          minLines: 3,
+          maxLines: null,
+          onChanged:(value) => setDialogState(() {}),
+        ),
+        MarkdownBody(data: _contentController.text),
+      ],
+    ),
+  );
 
   void addSnippetDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text('Add Snippet'),
-        content: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _contentController,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'Content',
-                ),
-                maxLines: 3,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          SimpleDialogOption(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _addSnippet(_contentController.text);
+      builder: (BuildContext context) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) => AlertDialog(
+          title: const Text('Add Snippet'),
+          content: snippetForm(setState),
+          actions: [
+            SimpleDialogOption(
+              onPressed: () {
+                if (_formKey.currentState!.validate()) {
+                  _addSnippet(_contentController.text);
+                  _contentController.clear();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('Add'),
+            ),
+            SimpleDialogOption(
+              onPressed: () {
                 _contentController.clear();
-              }
-              Navigator.pop(context);
-            },
-            child: const Text('Add'),
-          ),
-          SimpleDialogOption(
-            onPressed: () {
-              _contentController.clear();
-              Navigator.pop(context);
-            },
-            child: const Text('Cancel'),
-          )
-        ]
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel'),
+            )
+          ]
+        ),
       )
     );
   }
@@ -118,44 +124,30 @@ class _MyHomePageState extends State<MyHomePage> {
     _contentController.text = snippet.contentMarkdown;
     showDialog(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text('Edit Snippet'),
-        content: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _contentController,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'Content',
-                ),
-                maxLines: 3,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          SimpleDialogOption(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _editSnippet(snippet.id, _contentController.text);
+      builder: (BuildContext context) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) => AlertDialog(
+          title: const Text('Edit Snippet'),
+          content: snippetForm(setState),
+          actions: [
+            SimpleDialogOption(
+              onPressed: () {
+                if (_formKey.currentState!.validate()) {
+                  _editSnippet(snippet.id, _contentController.text);
+                  _contentController.clear();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('Save'),
+            ),
+            SimpleDialogOption(
+              onPressed: () {
                 _contentController.clear();
-              }
-              Navigator.pop(context);
-            },
-            child: const Text('Save'),
-          ),
-          SimpleDialogOption(
-            onPressed: () {
-              _contentController.clear();
-              Navigator.pop(context);
-            },
-            child: const Text('Cancel'),
-          )
-        ]
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel'),
+            )
+          ]
+        )
       )
     );
   }
@@ -168,7 +160,7 @@ class _MyHomePageState extends State<MyHomePage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-              Text('Are you sure you want to delete this snippet?:'),
+              const Text('Are you sure you want to delete this snippet:'),
               SnippetWidget(
                 snippet: snippet,
                 active: false
@@ -278,6 +270,22 @@ class _SnippetWidgetState extends State<SnippetWidget> {
   late void Function(BuildContext, Snippet)? editSnippetDialog;
   late void Function(BuildContext, Snippet)? deleteSnippetDialog;
 
+  Card uiCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // if (imageUrl != null) Image.network(imageUrl!),
+            if (snippet.imageUrl != null) Text(snippet.imageUrl!),
+            MarkdownBody(data: snippet.contentMarkdown)
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -312,35 +320,11 @@ class _SnippetWidgetState extends State<SnippetWidget> {
               snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
             });
           },
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // if (imageUrl != null) Image.network(imageUrl!),
-                  if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-                  Text(snippet.contentMarkdown),
-                ],
-              ),
-            ),
-          ),
+          child: uiCard(),
         ),
       );
     } else {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // if (imageUrl != null) Image.network(imageUrl!),
-              if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-              Text(snippet.contentMarkdown),
-            ],
-          ),
-        ),
-      );
+      return uiCard();
     }
   }
 }
