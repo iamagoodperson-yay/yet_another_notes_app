@@ -21,7 +21,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Yet Another Notes App',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
       ),
@@ -93,6 +92,10 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  void editSnippetDialog(BuildContext context, Snippet snippet) {
+
+  }
+
   @override
   void initState() {
     super.initState();
@@ -117,11 +120,8 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Stack(
           children: snippets.map((snippet) {
             return SnippetWidget(
-              id: snippet.id,
-              contentMarkdown: snippet.contentMarkdown,
-              imageUrl: snippet.imageUrl,
-              positionX: snippet.xPosition,
-              positionY: snippet.yPosition,
+              snippet: snippet,
+              editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet)
             );
           }).toList()
         )
@@ -136,19 +136,13 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 
 class SnippetWidget extends StatefulWidget {
-  final String? id;
-  final String contentMarkdown;
-  final String? imageUrl;
-  final double positionX;
-  final double positionY;
+  final Snippet snippet;
+  final void Function(BuildContext, Snippet) editSnippetDialog;
 
-  const new({
+  const SnippetWidget({
     super.key,
-    required this.id,
-    required this.contentMarkdown,
-    required this.imageUrl,
-    required this.positionX,
-    required this.positionY
+    required this.snippet,
+    required this.editSnippetDialog,
   });
 
   @override
@@ -156,21 +150,13 @@ class SnippetWidget extends StatefulWidget {
 }
 
 class _SnippetWidgetState extends State<SnippetWidget> {
-  late String? id;
-  late String contentMarkdown;
-  late String? imageUrl;
-  late double positionX;
-  late double positionY;
+  late Snippet snippet;
 
   @override
   void initState() {
     super.initState();
 
-    id = widget.id;
-    contentMarkdown = widget.contentMarkdown;
-    imageUrl = widget.imageUrl;
-    positionX = widget.positionX;
-    positionY = widget.positionY;
+    snippet = widget.snippet;
   }
 
   @override
@@ -179,15 +165,16 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     final height = MediaQuery.of(context).size.height;
 
     return Positioned(
-      left: positionX,
-      top: positionY,
+      left: snippet.xPosition,
+      top: snippet.yPosition,
       child: GestureDetector(
+        onTap: () => widget.editSnippetDialog(context, snippet),
         onPanUpdate: (details) {
           setState(() {
-            positionX += details.delta.dx;
-            positionY += details.delta.dy;
-            positionX = positionX.clamp(0.0, width - context.size!.width);
-            positionY = positionY.clamp(0.0, height - 100);
+            snippet.xPosition += details.delta.dx;
+            snippet.yPosition += details.delta.dy;
+            snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
+            snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
           });
         },
         child: Card(
@@ -197,8 +184,8 @@ class _SnippetWidgetState extends State<SnippetWidget> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // if (imageUrl != null) Image.network(imageUrl!),
-                if (imageUrl != null) Text(imageUrl!),
-                Text(contentMarkdown),
+                if (snippet.imageUrl != null) Text(snippet.imageUrl!),
+                Text(snippet.contentMarkdown),
               ],
             ),
           ),
