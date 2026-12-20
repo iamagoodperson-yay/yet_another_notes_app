@@ -1,5 +1,10 @@
 # yet_another_notes_app
 
+i lowkey want to make a note taking web app
+
+so my vision for it is that you have like little note snippets that you can drag around inside a so called "canvas" and they support markdown and you can have multiple canvases and multiple snippets and also images are allowed in the snippets
+
+
 A new Flutter project.
 
 ## Getting Started
