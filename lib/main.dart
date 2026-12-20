@@ -55,6 +55,12 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
+  void _deleteSnippet(String id) {
+    setState(() {
+      snippets.removeWhere((snippet) => snippet.id == id);
+    });
+  }
+
   void addSnippetDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -90,6 +96,7 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
           SimpleDialogOption(
             onPressed: () {
+              _contentController.clear();
               Navigator.pop(context);
             },
             child: const Text('Cancel'),
@@ -135,9 +142,46 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
           SimpleDialogOption(
             onPressed: () {
+              _contentController.clear();
               Navigator.pop(context);
             },
             child: const Text('Cancel'),
+          )
+        ]
+      )
+    );
+  }
+
+  void deleteSnippetDialog(BuildContext context, Snippet snippet) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Delete Snippet'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+              Text('Are you sure you want to delete this snippet?:'),
+              SnippetWidget(
+                snippet: snippet,
+                active: false,
+                editSnippetDialog: (_,_) {},
+                deleteSnippetDialog: (_,_) {}
+              )
+            ]
+          ),
+        actions: [
+          SimpleDialogOption(
+            onPressed: () {
+              _deleteSnippet(snippet.id);
+              Navigator.pop(context);
+            },
+            child: const Text('Delete'),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text('Cancel')
           )
         ]
       )
@@ -167,7 +211,9 @@ class _MyHomePageState extends State<MyHomePage> {
             children: snippets.map((snippet) {
               return SnippetWidget(
                 snippet: snippet,
-                editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet)
+                active: true,
+                editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet),
+                deleteSnippetDialog: (context, snippet) => deleteSnippetDialog(context, snippet)
               );
             }).toList()
           ),
@@ -197,12 +243,17 @@ class _MyHomePageState extends State<MyHomePage> {
 
 class SnippetWidget extends StatefulWidget {
   final Snippet snippet;
-  final void Function(BuildContext, Snippet) editSnippetDialog;
+  final bool active;
+
+  final void Function(BuildContext, Snippet)? editSnippetDialog;
+  final void Function(BuildContext, Snippet)? deleteSnippetDialog;
 
   const SnippetWidget({
     super.key,
     required this.snippet,
-    required this.editSnippetDialog,
+    required this.active,
+    this.editSnippetDialog,
+    this.deleteSnippetDialog,
   });
 
   @override
@@ -211,46 +262,72 @@ class SnippetWidget extends StatefulWidget {
 
 class _SnippetWidgetState extends State<SnippetWidget> {
   late Snippet snippet;
+  late bool active;
+
+  late void Function(BuildContext, Snippet)? editSnippetDialog;
+  late void Function(BuildContext, Snippet)? deleteSnippetDialog;
 
   @override
   void initState() {
     super.initState();
 
     snippet = widget.snippet;
+    active = widget.active;
+    if (active) {
+      editSnippetDialog = widget.editSnippetDialog;
+      deleteSnippetDialog = widget.deleteSnippetDialog;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+    if (active) {
+      final width = MediaQuery.of(context).size.width;
+      final height = MediaQuery.of(context).size.height;
 
-    return Positioned(
-      left: snippet.xPosition,
-      top: snippet.yPosition,
-      child: GestureDetector(
-        onTap: () => widget.editSnippetDialog(context, snippet),
-        onPanUpdate: (details) {
-          setState(() {
-            snippet.xPosition += details.delta.dx;
-            snippet.yPosition += details.delta.dy;
-            snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
-            snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
-          });
-        },
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // if (imageUrl != null) Image.network(imageUrl!),
-                if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-                Text(snippet.contentMarkdown),
-              ],
+      return Positioned(
+        left: snippet.xPosition,
+        top: snippet.yPosition,
+        child: GestureDetector(
+          onTap: () => editSnippetDialog!(context, snippet),
+          onLongPress: () => deleteSnippetDialog!(context, snippet),
+          onPanUpdate: (details) {
+            setState(() {
+              snippet.xPosition += details.delta.dx;
+              snippet.yPosition += details.delta.dy;
+              snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
+              snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
+            });
+          },
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // if (imageUrl != null) Image.network(imageUrl!),
+                  if (snippet.imageUrl != null) Text(snippet.imageUrl!),
+                  Text(snippet.contentMarkdown),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    } else {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // if (imageUrl != null) Image.network(imageUrl!),
+              if (snippet.imageUrl != null) Text(snippet.imageUrl!),
+              Text(snippet.contentMarkdown),
+            ],
+          ),
+        ),
+      );
+    }
   }
 }
