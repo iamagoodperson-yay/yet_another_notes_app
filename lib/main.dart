@@ -43,8 +43,9 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Snippet> snippets = [];
 
   void _addSnippet(String contentMarkdown) {
+    final x = MediaQuery.of(context).size.width / 2;
     setState(() {
-      snippets.add(Snippet(contentMarkdown: contentMarkdown, xPosition: 50, yPosition: 50));
+      snippets.add(Snippet(contentMarkdown: contentMarkdown, xPosition: x, yPosition: 0));
     });
   }
 
@@ -58,6 +59,13 @@ class _MyHomePageState extends State<MyHomePage> {
   void _deleteSnippet(String id) {
     setState(() {
       snippets.removeWhere((snippet) => snippet.id == id);
+    });
+  }
+
+  void onPanDown(Snippet snippet) {
+    setState(() {
+      snippets.removeWhere((s) => s.id == snippet.id);
+      snippets.add(snippet);
     });
   }
 
@@ -163,9 +171,7 @@ class _MyHomePageState extends State<MyHomePage> {
               Text('Are you sure you want to delete this snippet?:'),
               SnippetWidget(
                 snippet: snippet,
-                active: false,
-                editSnippetDialog: (_,_) {},
-                deleteSnippetDialog: (_,_) {}
+                active: false
               )
             ]
           ),
@@ -210,8 +216,10 @@ class _MyHomePageState extends State<MyHomePage> {
           Stack(
             children: snippets.map((snippet) {
               return SnippetWidget(
+                key: ValueKey(snippet.id),
                 snippet: snippet,
                 active: true,
+                onPanDown: (snippet) => onPanDown(snippet),
                 editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet),
                 deleteSnippetDialog: (context, snippet) => deleteSnippetDialog(context, snippet)
               );
@@ -245,6 +253,7 @@ class SnippetWidget extends StatefulWidget {
   final Snippet snippet;
   final bool active;
 
+  final void Function(Snippet)? onPanDown;
   final void Function(BuildContext, Snippet)? editSnippetDialog;
   final void Function(BuildContext, Snippet)? deleteSnippetDialog;
 
@@ -252,6 +261,7 @@ class SnippetWidget extends StatefulWidget {
     super.key,
     required this.snippet,
     required this.active,
+    this.onPanDown,
     this.editSnippetDialog,
     this.deleteSnippetDialog,
   });
@@ -264,6 +274,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
   late Snippet snippet;
   late bool active;
 
+  late void Function(Snippet)? onPanDown;
   late void Function(BuildContext, Snippet)? editSnippetDialog;
   late void Function(BuildContext, Snippet)? deleteSnippetDialog;
 
@@ -274,6 +285,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     snippet = widget.snippet;
     active = widget.active;
     if (active) {
+      onPanDown = widget.onPanDown;
       editSnippetDialog = widget.editSnippetDialog;
       deleteSnippetDialog = widget.deleteSnippetDialog;
     }
@@ -291,6 +303,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
         child: GestureDetector(
           onTap: () => editSnippetDialog!(context, snippet),
           onLongPress: () => deleteSnippetDialog!(context, snippet),
+          onPanDown: (_) => onPanDown!(snippet),
           onPanUpdate: (details) {
             setState(() {
               snippet.xPosition += details.delta.dx;
