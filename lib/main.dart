@@ -163,16 +163,6 @@ class _MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Text(
-              'Yet Another Notes App',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold
-              ),
-            ),
-          ),
           Stack(
             children: snippets.map((snippet) {
               return SnippetWidget(
@@ -180,6 +170,19 @@ class _MyHomePageState extends State<MyHomePage> {
                 editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet)
               );
             }).toList()
+          ),
+          IgnorePointer(
+            child: Container(
+              padding: const EdgeInsets.all(16.0),
+              color: Theme.of(context).colorScheme.inversePrimary.withValues(alpha: 0.4),
+              child: Text(
+                'Yet Another Notes App',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold
+                ),
+              ),
+            ),
           ),
         ]
       ),
