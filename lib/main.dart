@@ -49,6 +49,13 @@ class _MyHomePageState extends State<MyHomePage> {
     _contentController.clear();
   }
 
+  void _editSnippet(String id) {
+    setState(() {
+      var index = snippets.indexWhere((snippet) => snippet.id == id);
+      snippets[index].contentMarkdown = _contentController.text;
+    });
+  }
+
   void addSnippetDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -93,7 +100,47 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void editSnippetDialog(BuildContext context, Snippet snippet) {
-
+    _contentController.text = snippet.contentMarkdown;
+    showDialog(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Edit Snippet'),
+        content: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _contentController,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Content',
+                ),
+                maxLines: 3,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          SimpleDialogOption(
+            onPressed: () {
+              if (_formKey.currentState!.validate()) {
+                _editSnippet(snippet.id);
+              }
+              Navigator.pop(context);
+            },
+            child: const Text('Save'),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text('Cancel'),
+          )
+        ]
+      )
+    );
   }
 
   @override
@@ -171,10 +218,11 @@ class _SnippetWidgetState extends State<SnippetWidget> {
         onTap: () => widget.editSnippetDialog(context, snippet),
         onPanUpdate: (details) {
           setState(() {
+
             snippet.xPosition += details.delta.dx;
             snippet.yPosition += details.delta.dy;
             snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
-            snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
+            snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height - 100);
           });
         },
         child: Card(
