@@ -93,7 +93,7 @@ class _CanvasPageState extends State<CanvasPage> {
             labelText: 'Content',
           ),
           minLines: 3,
-          maxLines: null,
+          maxLines: 10,
           onChanged:(value) => setDialogState(() {}),
         ),
         if (_contentController.text.isNotEmpty) Center(
@@ -380,27 +380,6 @@ class _SnippetWidgetState extends State<SnippetWidget> {
 
   final GlobalKey _containerKey = GlobalKey();
 
-  Card uiCard() {
-    return Card(
-      child: Container(
-        key: _containerKey,
-        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-        width: snippet.width == -1 ? null : snippet.width,
-        height: snippet.height == -1 ? null : snippet.height,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // if (imageUrl != null) Image.network(imageUrl!),
-              if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-              MarkdownBody(data: snippet.contentMarkdown)
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   void _resetSnippet() {
     setState(() {
       snippet.width = -1;
@@ -448,6 +427,47 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     super.didUpdateWidget(oldWidget);
 
     snippet = widget.snippet;
+  }
+
+  Card uiCard() {
+    final width = snippet.width == -1 ? null : snippet.width;
+    late final double? height;
+    late final double maxHeight;
+     if (snippet.height == -1) {
+      if (active) {
+        height = null;
+        maxHeight = double.infinity;
+      } else {
+        height = null;
+        maxHeight = MediaQuery.of(context).size.height * 0.3;
+      }
+    } else {
+      height = snippet.height;
+      maxHeight = double.infinity;
+    }
+    return Card(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: maxHeight
+        ),
+        child: Container(
+          key: _containerKey,
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+          width: width,
+          height: height,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // if (imageUrl != null) Image.network(imageUrl!),
+                if (snippet.imageUrl != null) Text(snippet.imageUrl!),
+                MarkdownBody(data: snippet.contentMarkdown)
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
