@@ -4,11 +4,19 @@ Made for Hackclub Terra (Week 9)
 # Description
 Note taking web app with freeform note snippets
 
-## Features (Temporary)
-so my vision for it is that you have like little note snippets that you can drag around inside a so called "canvas" and they support markdown and you can have multiple canvases and multiple snippets and also images are allowed in the snippets
+## Features
+Snippets!
+- Add multiple note snippets and type in your notes
+- Supports markdown for better text formatting
+- Single click to edit, double click to reset size, and long press to delete
+- Snippets autosave for future, so you can close the tab while knowing your notes are saved
+
+Canvas!
+- Drag your note snippets around by holding amd moving your cursor
+- Resize them by holding the bottom right hand corner and dragging them
 
 # Demo in browser
-[example.com](example.com)
+[https://iamagoodperson-yay.github.io/yet_another_notes_app/](https://iamagoodperson-yay.github.io/yet_another_notes_app/)
 
 # Additional info
 Made using Dart and Flutter
