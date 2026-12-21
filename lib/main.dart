@@ -379,6 +379,8 @@ class _SnippetWidgetState extends State<SnippetWidget> {
   late void Function(BuildContext, Snippet)? deleteSnippetDialog;
 
   final GlobalKey _containerKey = GlobalKey();
+  var cursor = SystemMouseCursors.basic;
+  bool grabbing = false;
 
   void _resetSnippet() {
     setState(() {
@@ -445,24 +447,39 @@ class _SnippetWidgetState extends State<SnippetWidget> {
       height = snippet.height;
       maxHeight = double.infinity;
     }
+
+    if (active) {
+      setState(() {
+      if (grabbing) {
+        cursor = SystemMouseCursors.grabbing;
+      } else {
+        cursor = SystemMouseCursors.grab;
+      }
+      });
+    } else {
+      cursor = SystemMouseCursors.basic;
+    }
     return Card(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: maxHeight
         ),
-        child: Container(
-          key: _containerKey,
-          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-          width: width,
-          height: height,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // if (imageUrl != null) Image.network(imageUrl!),
-                if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-                MarkdownBody(data: snippet.contentMarkdown)
-              ],
+        child: MouseRegion(
+          cursor: cursor,
+          child: Container(
+            key: _containerKey,
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+            width: width,
+            height: height,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // if (imageUrl != null) Image.network(imageUrl!),
+                  if (snippet.imageUrl != null) Text(snippet.imageUrl!),
+                  MarkdownBody(data: snippet.contentMarkdown)
+                ],
+              ),
             ),
           ),
         ),
@@ -483,6 +500,9 @@ class _SnippetWidgetState extends State<SnippetWidget> {
           onTap: () => editSnippetDialog!(context, snippet),
           onDoubleTap: () => _resetSnippet(),
           onLongPress: () => deleteSnippetDialog!(context, snippet),
+          onPanStart: (_) => setState(() {
+            grabbing = true;
+          }),
           onPanDown: (_) => onPanDown!(snippet),
           onPanUpdate: (details) {
             setState(() {
@@ -492,7 +512,12 @@ class _SnippetWidgetState extends State<SnippetWidget> {
               snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
             });
           },
-          onPanEnd: (_) => onPanEnd!(),
+          onPanEnd: (_) {
+            onPanEnd!();
+            setState(() {
+              grabbing = false;
+            });
+          },
           child: Stack(
             alignment: AlignmentGeometry.bottomEnd,
             children: [
