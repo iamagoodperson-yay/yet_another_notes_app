@@ -209,6 +209,37 @@ class _CanvasPageState extends State<CanvasPage> {
     );
   }
 
+  void tipsDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Tips'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            MarkdownBody(data: 
+'''
+- Tap on a snippet to edit it.
+- Drag a snippet to move it around.
+- Drag the bottom right corner of a snippet to resize it.
+- Double tap on a snippet to reset its size.
+- Long press on a snippet to delete it.
+'''
+            )
+          ]
+        ),
+        actions: [
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text('Done')
+          )
+        ]
+      )
+    );
+  }
+
   void _load() async {
     final prefs = await SharedPreferences.getInstance();
     final snippetStrings = prefs.getStringList('snippets') ?? [];
@@ -289,11 +320,28 @@ class _CanvasPageState extends State<CanvasPage> {
           ),
         ]
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => addSnippetDialog(context),
-        tooltip: 'Add snippet',
-        child: const Icon(Icons.add),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Row(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            FloatingActionButton(
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              onPressed: () => tipsDialog(context),
+              tooltip: 'Tips',
+              child: const Icon(Icons.info_outline),
+            ),
+            FloatingActionButton(
+              onPressed: () => addSnippetDialog(context),
+              tooltip: 'Add snippet',
+              child: const Icon(Icons.add),
+            ),
+          ],
+        ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -351,7 +399,14 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     );
   }
 
-  void onScale(double dx, double dy) {
+  void _resetSnippet() {
+    setState(() {
+      snippet.width = -1;
+      snippet.height = -1;
+    });
+  }
+
+  void _onScale(double dx, double dy) {
     if (!active) return;
     if (snippet.width == -1 || snippet.height == -1) {
       setState(() {
@@ -403,6 +458,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
         top: snippet.yPosition,
         child: GestureDetector(
           onTap: () => editSnippetDialog!(context, snippet),
+          onDoubleTap: () => _resetSnippet(),
           onLongPress: () => deleteSnippetDialog!(context, snippet),
           onPanDown: (_) => onPanDown!(snippet),
           onPanUpdate: (details) {
@@ -420,7 +476,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
               uiCard(),
               GestureDetector(
                 onPanUpdate: (details) {
-                  onScale.call(
+                  _onScale.call(
                     details.delta.dx,
                     details.delta.dy
                   );
