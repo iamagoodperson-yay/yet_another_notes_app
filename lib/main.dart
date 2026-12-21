@@ -387,13 +387,15 @@ class _SnippetWidgetState extends State<SnippetWidget> {
         padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
         width: snippet.width == -1 ? null : snippet.width,
         height: snippet.height == -1 ? null : snippet.height,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // if (imageUrl != null) Image.network(imageUrl!),
-            if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-            MarkdownBody(data: snippet.contentMarkdown)
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // if (imageUrl != null) Image.network(imageUrl!),
+              if (snippet.imageUrl != null) Text(snippet.imageUrl!),
+              MarkdownBody(data: snippet.contentMarkdown)
+            ],
+          ),
         ),
       ),
     );
@@ -416,6 +418,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
         snippet.height = box.size.height;
       });
     } else {
+      
       setState(() {
         snippet.width += dx;
         snippet.height += dy;
