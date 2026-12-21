@@ -2,6 +2,7 @@
 Made for Hackclub Terra (Week 9)
 
 # Description
+![App screenshot](/app.png?raw=true "App Screenshot")
 Note taking web app with freeform note snippets
 
 ## Features
@@ -15,8 +16,15 @@ Canvas!
 - Drag your note snippets around by holding amd moving your cursor
 - Resize them by holding the bottom right hand corner and dragging them
 
-# Demo in browser here ↓
+# Demo 
+## Run in browser here ↓
 [https://iamagoodperson-yay.github.io/yet_another_notes_app/](https://iamagoodperson-yay.github.io/yet_another_notes_app/)
+# Run locally
+- Download repo
+- Download flutter
+- Get dependencies using `flutter pub get`
+- Start web server using `flutter run -d web-server`
+- Open the link given in the terminal in your browser
 
 # Additional info
 Made using Dart and Flutter
