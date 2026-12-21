@@ -16,7 +16,10 @@ class Snippet {
   double xPosition;
   double yPosition;
 
-  Snippet({required this.contentMarkdown, this.imageUrl, required this.xPosition, required this.yPosition});
+  double width;
+  double  height;
+
+  Snippet({required this.contentMarkdown, this.imageUrl, required this.xPosition, required this.yPosition, required this.width, required this.height});
 }
 
 class MyApp extends StatelessWidget {
@@ -49,7 +52,7 @@ class _CanvasPageState extends State<CanvasPage> {
   void _addSnippet(String contentMarkdown) {
     final x = MediaQuery.of(context).size.width / 2;
     setState(() {
-      snippets.add(Snippet(contentMarkdown: contentMarkdown, xPosition: x, yPosition: 50));
+      snippets.add(Snippet(contentMarkdown: contentMarkdown, xPosition: x, yPosition: 50, width: -1, height: -1));
     });
 
     _save();
@@ -98,7 +101,9 @@ class _CanvasPageState extends State<CanvasPage> {
             snippet: Snippet(
               contentMarkdown: _contentController.text,
               xPosition: 0,
-              yPosition: 0
+              yPosition: 0,
+              width: -1,
+              height: -1
             ),
             active: false,
           )
@@ -214,7 +219,9 @@ class _CanvasPageState extends State<CanvasPage> {
           contentMarkdown: snippetMap['contentMarkdown'],
           imageUrl: snippetMap['imageUrl'],
           xPosition: snippetMap['xPosition'],
-          yPosition: snippetMap['yPosition']
+          yPosition: snippetMap['yPosition'],
+          width: snippetMap['width'],
+          height: snippetMap['height']
         );
       }).toList();
       snippets = snippetList;
@@ -227,7 +234,9 @@ class _CanvasPageState extends State<CanvasPage> {
       'contentMarkdown': snippet.contentMarkdown,
       'imageUrl': snippet.imageUrl,
       'xPosition': snippet.xPosition,
-      'yPosition': snippet.yPosition
+      'yPosition': snippet.yPosition,
+      'width': snippet.width,
+      'height': snippet.height
     })).toList();
     await prefs.setStringList('snippets', snippetStrings);
   }
@@ -321,10 +330,15 @@ class _SnippetWidgetState extends State<SnippetWidget> {
   late void Function(BuildContext, Snippet)? editSnippetDialog;
   late void Function(BuildContext, Snippet)? deleteSnippetDialog;
 
+  final GlobalKey _containerKey = GlobalKey();
+
   Card uiCard() {
     return Card(
-      child: Padding(
+      child: Container(
+        key: _containerKey,
         padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+        width: snippet.width == -1 ? null : snippet.width,
+        height: snippet.height == -1 ? null : snippet.height,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -335,6 +349,26 @@ class _SnippetWidgetState extends State<SnippetWidget> {
         ),
       ),
     );
+  }
+
+  void onScale(double dx, double dy) {
+    if (!active) return;
+    if (snippet.width == -1 || snippet.height == -1) {
+      setState(() {
+        final RenderBox box = _containerKey.currentContext!.findRenderObject() as RenderBox;
+
+        snippet.width = box.size.width;
+        snippet.height = box.size.height;
+      });
+    } else {
+      setState(() {
+        snippet.width += dx;
+        snippet.height += dy;
+
+        snippet.width = snippet.width.clamp(50.0, double.infinity);
+        snippet.height = snippet.height.clamp(50.0, double.infinity);
+      });
+    }
   }
 
   @override
@@ -380,7 +414,28 @@ class _SnippetWidgetState extends State<SnippetWidget> {
             });
           },
           onPanEnd: (_) => onPanEnd!(),
-          child: uiCard(),
+          child: Stack(
+            alignment: AlignmentGeometry.bottomEnd,
+            children: [
+              uiCard(),
+              GestureDetector(
+                onPanUpdate: (details) {
+                  onScale.call(
+                    details.delta.dx,
+                    details.delta.dy
+                  );
+                },
+                onPanEnd: (_) => onPanEnd!(),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.resizeUpLeftDownRight,
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                  )
+                )
+              ),
+            ],
+          ),
         ),
       );
     } else {
