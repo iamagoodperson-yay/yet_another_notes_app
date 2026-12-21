@@ -15,8 +15,11 @@ Canvas!
 - Drag your note snippets around by holding amd moving your cursor
 - Resize them by holding the bottom right hand corner and dragging them
 
-# Demo in browser
+# Demo in browser here ↓
 [https://iamagoodperson-yay.github.io/yet_another_notes_app/](https://iamagoodperson-yay.github.io/yet_another_notes_app/)
 
 # Additional info
 Made using Dart and Flutter
+Packages used:
+- flutter_markdown_plus
+- others to be used
