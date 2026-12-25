@@ -299,7 +299,7 @@ class _CanvasPageState extends State<CanvasPage> {
           IgnorePointer(
             child: Container(
               padding: const EdgeInsets.all(16.0),
-              color: Theme.of(context).colorScheme.inversePrimary.withValues(alpha: 0.4),
+              color: canvas.color.withValues(alpha: 0.4),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
