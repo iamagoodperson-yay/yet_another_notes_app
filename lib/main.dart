@@ -5,8 +5,9 @@ import 'package:yet_another_notes_app/views/canvas.dart';
 class Canvas {
   final String id = UniqueKey().toString();
   String title;
+  Color color;
 
-  Canvas({required this.title});
+  Canvas({required this.title, this.color = Colors.orangeAccent});
 }
 
 void main() {
@@ -37,7 +38,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final List<Canvas> canvases = [
     Canvas(title: 'Canvas 1'),
-    Canvas(title: 'Canvas 2'),
+    Canvas(title: 'Canvas 2', color: Colors.blueAccent),
   ];
 
   void openCanvasPage(Canvas canvas) {
@@ -56,14 +57,27 @@ class _HomePageState extends State<HomePage> {
           children: canvases.map((canvas) {
             return Padding(
               padding: const EdgeInsets.all(8.0),
-              child: ElevatedButton(
+              child: TextButton(
                 key: ValueKey(canvas.id),
                 onPressed: () => openCanvasPage(canvas),
-                child: Text(canvas.title)
+                style: TextButton.styleFrom(
+                  backgroundColor: canvas.color.withValues(alpha: 0.8),
+                ),
+                child: Text(
+                  canvas.title,
+                  style: TextStyle(
+                    color: Colors.black,
+                  )
+                )
               ),
             );
           }).toList()
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        tooltip: 'Add Canvas',
+        child: const Icon(Icons.add)
       )
     );
   }
