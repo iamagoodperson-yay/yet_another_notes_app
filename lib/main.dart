@@ -41,6 +41,12 @@ class _HomePageState extends State<HomePage> {
     Canvas(title: 'Canvas 2', color: Colors.blueAccent),
   ];
 
+  void addCanvas() {
+    setState(() {
+      canvases.add(Canvas(title: 'Canvas ${canvases.length + 1}'));
+    });
+  }
+
   void openCanvasPage(Canvas canvas) {
     Navigator.push(
       context,
@@ -73,6 +79,11 @@ class _HomePageState extends State<HomePage> {
             );
           }).toList()
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: addCanvas,
+        tooltip: 'Add Canvas',
+        child: const Icon(Icons.add)
       )
     );
   }
