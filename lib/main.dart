@@ -2,6 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:yet_another_notes_app/views/canvas.dart';
 
+class Canvas {
+  final String id = UniqueKey().toString();
+  String title;
+
+  Canvas({required this.title});
+}
+
 void main() {
   runApp(const MyApp());
 }
@@ -28,10 +35,15 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  void openCanvasPage() {
+  final List<Canvas> canvases = [
+    Canvas(title: 'Canvas 1'),
+    Canvas(title: 'Canvas 2'),
+  ];
+
+  void openCanvasPage(Canvas canvas) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const CanvasPage()),
+      MaterialPageRoute(builder: (context) => CanvasPage(canvas: canvas)),
     );
   }
 
@@ -39,9 +51,18 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: ElevatedButton(
-          onPressed: openCanvasPage,
-          child: const Text('Open Canvas'),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: canvases.map((canvas) {
+            return Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: ElevatedButton(
+                key: ValueKey(canvas.id),
+                onPressed: () => openCanvasPage(canvas),
+                child: Text(canvas.title)
+              ),
+            );
+          }).toList()
         ),
       )
     );

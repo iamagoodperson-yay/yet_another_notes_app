@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
+import 'package:yet_another_notes_app/main.dart';
+
 class Snippet {
-  final String id = DateTime.timestamp().toString();
+  final String id = UniqueKey().toString();
   String contentMarkdown;
   String? imageUrl;
 
@@ -12,13 +14,15 @@ class Snippet {
   double yPosition;
 
   double width;
-  double  height;
+  double height;
 
   Snippet({required this.contentMarkdown, this.imageUrl, required this.xPosition, required this.yPosition, required this.width, required this.height});
 }
 
 class CanvasPage extends StatefulWidget {
-  const CanvasPage({super.key});
+  final Canvas canvas;
+  
+  const CanvasPage({super.key, required this.canvas});
 
   @override
   State<CanvasPage> createState() => _CanvasPageState();
@@ -28,12 +32,13 @@ class _CanvasPageState extends State<CanvasPage> {
   late final TextEditingController _contentController;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
+  late final Canvas canvas;
   List<Snippet> snippets = [];
 
   void _addSnippet(String contentMarkdown) {
-    final x = MediaQuery.of(context).size.width / 2;
+    final xPos = MediaQuery.of(context).size.width / 2;
     setState(() {
-      snippets.add(Snippet(contentMarkdown: contentMarkdown, xPosition: x, yPosition: 50, width: -1, height: -1));
+      snippets.add(Snippet(contentMarkdown: contentMarkdown, xPosition: xPos, yPosition: 50, width: -1, height: -1));
     });
 
     _save();
@@ -227,7 +232,7 @@ class _CanvasPageState extends State<CanvasPage> {
 
   void _load() async {
     final prefs = await SharedPreferences.getInstance();
-    final snippetStrings = prefs.getStringList('snippets') ?? [];
+    final snippetStrings = prefs.getStringList(canvas.id) ?? [];
     setState(() {
       final snippetList = snippetStrings.map((snippetString) {
         final snippetMap = jsonDecode(snippetString);
@@ -254,13 +259,14 @@ class _CanvasPageState extends State<CanvasPage> {
       'width': snippet.width,
       'height': snippet.height
     })).toList();
-    await prefs.setStringList('snippets', snippetStrings);
+    await prefs.setStringList(canvas.id, snippetStrings); // change to canvas_(kono canvas ID)
   }
 
   @override
   void initState() {
     super.initState();
 
+    canvas = widget.canvas;    
     _contentController = TextEditingController();
     _load();
   }
@@ -277,17 +283,19 @@ class _CanvasPageState extends State<CanvasPage> {
     return Scaffold(
       body: Stack(
         children: [
-          ...snippets.map((snippet) {
-            return SnippetWidget(
-              key: ValueKey(snippet.id),
-              snippet: snippet,
-              active: true,
-              onPanDown: (snippet) => onPanDown(snippet),
-              onPanEnd: () => _save(),
-              editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet),
-              deleteSnippetDialog: (context, snippet) => deleteSnippetDialog(context, snippet)
-            );
-          }),
+          Stack(
+            children: snippets.map((snippet) {
+              return SnippetWidget(
+                key: ValueKey(snippet.id),
+                snippet: snippet,
+                active: true,
+                onPanDown: (snippet) => onPanDown(snippet),
+                onPanEnd: () => _save(),
+                editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet),
+                deleteSnippetDialog: (context, snippet) => deleteSnippetDialog(context, snippet)
+              );
+            }).toList()
+          ),
           IgnorePointer(
             child: Container(
               padding: const EdgeInsets.all(16.0),
@@ -304,7 +312,7 @@ class _CanvasPageState extends State<CanvasPage> {
                   ),
                   Padding(padding: const EdgeInsets.only(left: 8.0)),
                   Text(
-                    'Yet Another Notes App',
+                    canvas.title,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold
@@ -496,6 +504,11 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     if (active) {
       final width = MediaQuery.of(context).size.width;
       final height = MediaQuery.of(context).size.height;
+      
+      // if (context.size != null) {
+      //   snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
+      //   snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
+      // }
 
       return Positioned(
         left: snippet.xPosition,
