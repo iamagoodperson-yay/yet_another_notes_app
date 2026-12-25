@@ -15,7 +15,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
       ),
-      home: const CanvasPage(),
+      home: HomePage(),
     );
   }
 }
@@ -28,8 +28,22 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  void openCanvasPage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const CanvasPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return CanvasPage();
+    return Scaffold(
+      body: Center(
+        child: ElevatedButton(
+          onPressed: openCanvasPage,
+          child: const Text('Open Canvas'),
+        ),
+      )
+    );
   }
 }

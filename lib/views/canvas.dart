@@ -296,7 +296,7 @@ class _CanvasPageState extends State<CanvasPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    onPressed: () {},
+                    onPressed: () {}, // for alignment purposes only
                     icon: const Icon(
                       Icons.arrow_back,
                       color: Colors.transparent,
@@ -318,28 +318,34 @@ class _CanvasPageState extends State<CanvasPage> {
             left: 16.0,
             top: 16.0,
             child: IconButton(
-              onPressed: () {},
+              onPressed: onBackPressed,
               icon: const Icon(Icons.arrow_back)
             )
           ),
-          Positioned(
-            bottom: 16.0,
-            left: 16.0,
-            child: FloatingActionButton(
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              onPressed: () => tipsDialog(context),
-              tooltip: 'Tips',
-              child: const Icon(Icons.info_outline),
-            ),
-          ),
         ]
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => addSnippetDialog(context),
-        tooltip: 'Add snippet',
-        child: const Icon(Icons.add),
-      )
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            FloatingActionButton(
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                onPressed: () => tipsDialog(context),
+                tooltip: 'Tips',
+                child: const Icon(Icons.info_outline),
+            ),
+            FloatingActionButton(
+              onPressed: () => addSnippetDialog(context),
+              tooltip: 'Add snippet',
+              child: const Icon(Icons.add),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
