@@ -36,22 +36,85 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  late final TextEditingController _canvasTitleController;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   final List<Canvas> canvases = [
     Canvas(title: 'Canvas 1'),
     Canvas(title: 'Canvas 2', color: Colors.blueAccent),
   ];
 
-  void addCanvas() {
+  void _addCanvas(String title) {
     setState(() {
-      canvases.add(Canvas(title: 'Canvas ${canvases.length + 1}'));
+      canvases.add(Canvas(title: title));
     });
   }
 
-  void openCanvasPage(Canvas canvas) {
+  void _openCanvasPage(Canvas canvas) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => CanvasPage(canvas: canvas)),
     );
+  }
+
+  void addCanvasDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Add Canvas'),
+        content: Form(
+          key: _formKey,
+          child: TextFormField(
+            controller: _canvasTitleController,
+            autofocus: true,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter a title';
+              } else {
+                return null;
+              }
+            }
+          ),
+        ),
+        actions: [
+          SimpleDialogOption(
+            onPressed: () {
+              if (_formKey.currentState!.validate()) {
+                _addCanvas(_canvasTitleController.text);
+                _canvasTitleController.clear();
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Add'),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              _canvasTitleController.clear();
+              Navigator.pop(context);
+            },
+            child: const Text('Cancel'),
+          )
+        ]
+      ),
+    );
+  }
+
+  void editDeleteCanvasDialog(BuildContext context, Canvas canvas) {
+    
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    _canvasTitleController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _canvasTitleController.dispose();
+
+    super.dispose();
   }
 
   @override
@@ -63,17 +126,22 @@ class _HomePageState extends State<HomePage> {
           children: canvases.map((canvas) {
             return Padding(
               padding: const EdgeInsets.all(8.0),
-              child: TextButton(
+              child: GestureDetector(
                 key: ValueKey(canvas.id),
-                onPressed: () => openCanvasPage(canvas),
-                style: TextButton.styleFrom(
-                  backgroundColor: canvas.color.withValues(alpha: 0.8),
-                ),
-                child: Text(
-                  canvas.title,
-                  style: TextStyle(
-                    color: Colors.black,
-                  )
+                onTap: () => _openCanvasPage(canvas),
+                onLongPress: () => editDeleteCanvasDialog(context, canvas),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  decoration: BoxDecoration(
+                    color: canvas.color.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                  child: Text(
+                    canvas.title,
+                    style: TextStyle(
+                      color: Colors.black,
+                    )
+                  ),
                 )
               ),
             );
@@ -81,7 +149,7 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: addCanvas,
+        onPressed: () => addCanvasDialog(context),
         tooltip: 'Add Canvas',
         child: const Icon(Icons.add)
       )

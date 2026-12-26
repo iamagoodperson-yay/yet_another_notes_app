@@ -30,7 +30,6 @@ class CanvasPage extends StatefulWidget {
 
 class _CanvasPageState extends State<CanvasPage> {
   late final TextEditingController _contentController;
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   late final Canvas canvas;
   List<Snippet> snippets = [];
@@ -68,38 +67,35 @@ class _CanvasPageState extends State<CanvasPage> {
     Navigator.pop(context);
   }
 
-  Form snippetForm(StateSetter setDialogState) => Form(
-    key: _formKey,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: _contentController,
-          autofocus: true,
-          keyboardType: TextInputType.multiline,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-            labelText: 'Content',
+  Column snippetForm(StateSetter setDialogState) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      TextField(
+        controller: _contentController,
+        autofocus: true,
+        keyboardType: TextInputType.multiline,
+        decoration: const InputDecoration(
+          border: OutlineInputBorder(),
+          labelText: 'Content',
+        ),
+        minLines: 3,
+        maxLines: 10,
+        onChanged:(value) => setDialogState(() {}),
+      ),
+      if (_contentController.text.isNotEmpty) Center(
+        child: SnippetWidget(
+          snippet: Snippet(
+            contentMarkdown: _contentController.text,
+            xPosition: 0,
+            yPosition: 0,
+            width: -1,
+            height: -1
           ),
-          minLines: 3,
-          maxLines: 10,
-          onChanged:(value) => setDialogState(() {}),
-        ),
-        if (_contentController.text.isNotEmpty) Center(
-          child: SnippetWidget(
-            snippet: Snippet(
-              contentMarkdown: _contentController.text,
-              xPosition: 0,
-              yPosition: 0,
-              width: -1,
-              height: -1
-            ),
-            active: false,
-          )
-        ),
-      ],
-    ),
+          active: false,
+        )
+      ),
+    ],
   );
 
   void addSnippetDialog(BuildContext context) {
