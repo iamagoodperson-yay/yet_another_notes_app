@@ -50,6 +50,13 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  void _editCanvas(String id, String newTitle) {
+    final canvas = canvases.firstWhere((canvas) => canvas.id == id);
+    setState(() {
+      canvas.title = newTitle;
+    });
+  }
+
   void _openCanvasPage(Canvas canvas) {
     Navigator.push(
       context,
@@ -73,7 +80,7 @@ class _HomePageState extends State<HomePage> {
               } else {
                 return null;
               }
-            }
+            },
           ),
         ),
         actions: [
@@ -93,14 +100,56 @@ class _HomePageState extends State<HomePage> {
               Navigator.pop(context);
             },
             child: const Text('Cancel'),
-          )
-        ]
+          ),
+        ],
       ),
     );
   }
 
-  void editDeleteCanvasDialog(BuildContext context, Canvas canvas) {
-    
+  void editCanvasDialog(BuildContext context, Canvas canvas) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Edit Canvas Details'),
+        content: Form(
+          key: _formKey,
+          child: TextFormField(
+            controller: _canvasTitleController,
+            autofocus: true,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter a title';
+              } else {
+                return null;
+              }
+            },
+          ),
+        ),
+        actions: [
+          SimpleDialogOption(
+            onPressed: () {},
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              if (_formKey.currentState!.validate()) {
+                _editCanvas(canvas.id, _canvasTitleController.text);
+                _canvasTitleController.clear();
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Edit'),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              _canvasTitleController.clear();
+              Navigator.pop(context);
+            },
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -129,30 +178,31 @@ class _HomePageState extends State<HomePage> {
               child: GestureDetector(
                 key: ValueKey(canvas.id),
                 onTap: () => _openCanvasPage(canvas),
-                onLongPress: () => editDeleteCanvasDialog(context, canvas),
+                onLongPress: () => editCanvasDialog(context, canvas),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ),
                   decoration: BoxDecoration(
                     color: canvas.color.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(16.0),
                   ),
                   child: Text(
                     canvas.title,
-                    style: TextStyle(
-                      color: Colors.black,
-                    )
+                    style: TextStyle(color: Colors.black),
                   ),
-                )
+                ),
               ),
             );
-          }).toList()
+          }).toList(),
         ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => addCanvasDialog(context),
         tooltip: 'Add Canvas',
-        child: const Icon(Icons.add)
-      )
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }

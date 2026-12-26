@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -16,12 +17,19 @@ class Snippet {
   double width;
   double height;
 
-  Snippet({required this.contentMarkdown, this.imageUrl, required this.xPosition, required this.yPosition, required this.width, required this.height});
+  Snippet({
+    required this.contentMarkdown,
+    this.imageUrl,
+    required this.xPosition,
+    required this.yPosition,
+    required this.width,
+    required this.height,
+  });
 }
 
 class CanvasPage extends StatefulWidget {
   final Canvas canvas;
-  
+
   const CanvasPage({super.key, required this.canvas});
 
   @override
@@ -37,7 +45,15 @@ class _CanvasPageState extends State<CanvasPage> {
   void _addSnippet(String contentMarkdown) {
     final xPos = MediaQuery.of(context).size.width / 2;
     setState(() {
-      snippets.add(Snippet(contentMarkdown: contentMarkdown, xPosition: xPos, yPosition: 50, width: -1, height: -1));
+      snippets.add(
+        Snippet(
+          contentMarkdown: contentMarkdown,
+          xPosition: xPos,
+          yPosition: 50,
+          width: -1,
+          height: -1,
+        ),
+      );
     });
 
     _save();
@@ -81,20 +97,21 @@ class _CanvasPageState extends State<CanvasPage> {
         ),
         minLines: 3,
         maxLines: 10,
-        onChanged:(value) => setDialogState(() {}),
+        onChanged: (value) => setDialogState(() {}),
       ),
-      if (_contentController.text.isNotEmpty) Center(
-        child: SnippetWidget(
-          snippet: Snippet(
-            contentMarkdown: _contentController.text,
-            xPosition: 0,
-            yPosition: 0,
-            width: -1,
-            height: -1
+      if (_contentController.text.isNotEmpty)
+        Center(
+          child: SnippetWidget(
+            snippet: Snippet(
+              contentMarkdown: _contentController.text,
+              xPosition: 0,
+              yPosition: 0,
+              width: -1,
+              height: -1,
+            ),
+            preview: false,
           ),
-          active: false,
-        )
-      ),
+        ),
     ],
   );
 
@@ -102,29 +119,30 @@ class _CanvasPageState extends State<CanvasPage> {
     showDialog(
       context: context,
       builder: (BuildContext context) => StatefulBuilder(
-        builder: (BuildContext context, StateSetter setDialogState) =>AlertDialog(
-          title: const Text('Add Snippet'),
-          content: snippetForm(setDialogState),
-          actions: [
-            SimpleDialogOption(
-              onPressed: () {
-                if (_contentController.text.trim().isNotEmpty) {
-                  _addSnippet(_contentController.text);
-                  _contentController.clear();
-                  Navigator.pop(context);
-                }
-              },
-              child: const Text('Add'),
+        builder: (BuildContext context, StateSetter setDialogState) =>
+            AlertDialog(
+              title: const Text('Add Snippet'),
+              content: snippetForm(setDialogState),
+              actions: [
+                SimpleDialogOption(
+                  onPressed: () {
+                    if (_contentController.text.trim().isNotEmpty) {
+                      _addSnippet(_contentController.text);
+                      _contentController.clear();
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: const Text('Add'),
+                ),
+                SimpleDialogOption(
+                  onPressed: () {
+                    _contentController.clear();
+                    Navigator.pop(context);
+                  },
+                  child: const Text('Cancel'),
+                ),
+              ],
             ),
-            SimpleDialogOption(
-              onPressed: () {
-                _contentController.clear();
-                Navigator.pop(context);
-              },
-              child: const Text('Cancel'),
-            )
-          ]
-        ),
       ),
     );
   }
@@ -134,29 +152,30 @@ class _CanvasPageState extends State<CanvasPage> {
     showDialog(
       context: context,
       builder: (BuildContext context) => StatefulBuilder(
-        builder: (BuildContext context, StateSetter setDialogState) =>AlertDialog(
-          title: const Text('Edit Snippet'),
-          content: snippetForm(setDialogState),
-          actions: [
-            SimpleDialogOption(
-              onPressed: () {
-                if (_contentController.text.trim().isNotEmpty) {
-                  _editSnippet(snippet.id, _contentController.text);
-                  _contentController.clear();
-                  Navigator.pop(context);
-                }
-              },
-              child: const Text('Save'),
+        builder: (BuildContext context, StateSetter setDialogState) =>
+            AlertDialog(
+              title: const Text('Edit Snippet'),
+              content: snippetForm(setDialogState),
+              actions: [
+                SimpleDialogOption(
+                  onPressed: () {
+                    if (_contentController.text.trim().isNotEmpty) {
+                      _editSnippet(snippet.id, _contentController.text);
+                      _contentController.clear();
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: const Text('Save'),
+                ),
+                SimpleDialogOption(
+                  onPressed: () {
+                    _contentController.clear();
+                    Navigator.pop(context);
+                  },
+                  child: const Text('Cancel'),
+                ),
+              ],
             ),
-            SimpleDialogOption(
-              onPressed: () {
-                _contentController.clear();
-                Navigator.pop(context);
-              },
-              child: const Text('Cancel'),
-            )
-          ]
-        ),
       ),
     );
   }
@@ -169,13 +188,10 @@ class _CanvasPageState extends State<CanvasPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-              const Text('Are you sure you want to delete this snippet:'),
-              SnippetWidget(
-                snippet: snippet,
-                active: false
-              )
-            ]
-          ),
+            const Text('Are you sure you want to delete this snippet:'),
+            SnippetWidget(snippet: snippet, preview: false),
+          ],
+        ),
         actions: [
           SimpleDialogOption(
             onPressed: () {
@@ -188,10 +204,10 @@ class _CanvasPageState extends State<CanvasPage> {
             onPressed: () {
               Navigator.pop(context);
             },
-            child: const Text('Cancel')
-          )
-        ]
-      )
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -203,26 +219,26 @@ class _CanvasPageState extends State<CanvasPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: const [
-            MarkdownBody(data: 
-'''
+            MarkdownBody(
+              data: '''
 - Tap on a snippet to edit it.
 - Drag a snippet to move it around.
 - Drag the bottom right corner of a snippet to resize it.
 - Double tap on a snippet to reset its size.
 - Long press on a snippet to delete it.
-'''
-            )
-          ]
+''',
+            ),
+          ],
         ),
         actions: [
           SimpleDialogOption(
             onPressed: () {
               Navigator.pop(context);
             },
-            child: const Text('Done')
-          )
-        ]
-      )
+            child: const Text('Done'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -238,7 +254,7 @@ class _CanvasPageState extends State<CanvasPage> {
           xPosition: snippetMap['xPosition'],
           yPosition: snippetMap['yPosition'],
           width: snippetMap['width'],
-          height: snippetMap['height']
+          height: snippetMap['height'],
         );
       }).toList();
       snippets = snippetList;
@@ -247,22 +263,29 @@ class _CanvasPageState extends State<CanvasPage> {
 
   void _save() async {
     final prefs = await SharedPreferences.getInstance();
-    final snippetStrings = snippets.map((snippet) => jsonEncode({
-      'contentMarkdown': snippet.contentMarkdown,
-      'imageUrl': snippet.imageUrl,
-      'xPosition': snippet.xPosition,
-      'yPosition': snippet.yPosition,
-      'width': snippet.width,
-      'height': snippet.height
-    })).toList();
-    await prefs.setStringList(canvas.id, snippetStrings); // change to canvas_(kono canvas ID)
+    final snippetStrings = snippets
+        .map(
+          (snippet) => jsonEncode({
+            'contentMarkdown': snippet.contentMarkdown,
+            'imageUrl': snippet.imageUrl,
+            'xPosition': snippet.xPosition,
+            'yPosition': snippet.yPosition,
+            'width': snippet.width,
+            'height': snippet.height,
+          }),
+        )
+        .toList();
+    await prefs.setStringList(
+      canvas.id,
+      snippetStrings,
+    ); // change to canvas_(kono canvas ID)
   }
 
   @override
   void initState() {
     super.initState();
 
-    canvas = widget.canvas;    
+    canvas = widget.canvas;
     _contentController = TextEditingController();
     _load();
   }
@@ -284,13 +307,15 @@ class _CanvasPageState extends State<CanvasPage> {
               return SnippetWidget(
                 key: ValueKey(snippet.id),
                 snippet: snippet,
-                active: true,
+                preview: true,
                 onPanDown: (snippet) => onPanDown(snippet),
                 onPanEnd: () => _save(),
-                editSnippetDialog: (context, snippet) => editSnippetDialog(context, snippet),
-                deleteSnippetDialog: (context, snippet) => deleteSnippetDialog(context, snippet)
+                editSnippetDialog: (context, snippet) =>
+                    editSnippetDialog(context, snippet),
+                deleteSnippetDialog: (context, snippet) =>
+                    deleteSnippetDialog(context, snippet),
               );
-            }).toList()
+            }).toList(),
           ),
           IgnorePointer(
             child: Container(
@@ -309,10 +334,7 @@ class _CanvasPageState extends State<CanvasPage> {
                   Padding(padding: const EdgeInsets.only(left: 8.0)),
                   Text(
                     canvas.title,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold
-                    ),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -323,10 +345,10 @@ class _CanvasPageState extends State<CanvasPage> {
             top: 16.0,
             child: IconButton(
               onPressed: onBackPressed,
-              icon: const Icon(Icons.arrow_back)
-            )
+              icon: const Icon(Icons.arrow_back),
+            ),
           ),
-        ]
+        ],
       ),
       floatingActionButton: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -335,11 +357,11 @@ class _CanvasPageState extends State<CanvasPage> {
           mainAxisSize: MainAxisSize.max,
           children: [
             FloatingActionButton(
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                onPressed: () => tipsDialog(context),
-                tooltip: 'Tips',
-                child: const Icon(Icons.info_outline),
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              onPressed: () => tipsDialog(context),
+              tooltip: 'Tips',
+              child: const Icon(Icons.info_outline),
             ),
             FloatingActionButton(
               onPressed: () => addSnippetDialog(context),
@@ -356,7 +378,7 @@ class _CanvasPageState extends State<CanvasPage> {
 
 class SnippetWidget extends StatefulWidget {
   final Snippet snippet;
-  final bool active;
+  final bool preview;
 
   final void Function(Snippet)? onPanDown;
   final void Function()? onPanEnd;
@@ -366,7 +388,7 @@ class SnippetWidget extends StatefulWidget {
   const SnippetWidget({
     super.key,
     required this.snippet,
-    required this.active,
+    required this.preview,
     this.onPanDown,
     this.onPanEnd,
     this.editSnippetDialog,
@@ -379,7 +401,7 @@ class SnippetWidget extends StatefulWidget {
 
 class _SnippetWidgetState extends State<SnippetWidget> {
   late Snippet snippet;
-  late bool active;
+  late bool preview;
 
   late void Function(Snippet)? onPanDown;
   late void Function()? onPanEnd;
@@ -398,16 +420,16 @@ class _SnippetWidgetState extends State<SnippetWidget> {
   }
 
   void _onScale(double dx, double dy) {
-    if (!active) return;
+    if (preview) return;
     if (snippet.width == -1 || snippet.height == -1) {
       setState(() {
-        final RenderBox box = _containerKey.currentContext!.findRenderObject() as RenderBox;
+        final RenderBox box =
+            _containerKey.currentContext!.findRenderObject() as RenderBox;
 
         snippet.width = box.size.width;
         snippet.height = box.size.height;
       });
     } else {
-      
       setState(() {
         snippet.width += dx;
         snippet.height += dy;
@@ -423,8 +445,8 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     super.initState();
 
     snippet = widget.snippet;
-    active = widget.active;
-    if (active) {
+    preview = widget.preview;
+    if (!preview) {
       onPanDown = widget.onPanDown;
       onPanEnd = widget.onPanEnd;
       editSnippetDialog = widget.editSnippetDialog;
@@ -443,40 +465,40 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     final width = snippet.width == -1 ? null : snippet.width;
     late final double? height;
     late final double maxHeight;
-     if (snippet.height == -1) {
-      if (active) {
-        height = null;
-        maxHeight = double.infinity;
-      } else {
-        height = null;
+    if (snippet.height == -1) {
+      height = null;
+      if (preview) {
         maxHeight = MediaQuery.of(context).size.height * 0.3;
+      } else {
+        maxHeight = double.infinity;
       }
     } else {
       height = snippet.height;
       maxHeight = double.infinity;
     }
 
-    if (active) {
-      setState(() {
-      if (grabbing) {
-        cursor = SystemMouseCursors.grabbing;
-      } else {
-        cursor = SystemMouseCursors.grab;
-      }
-      });
-    } else {
+    if (preview) {
       cursor = SystemMouseCursors.basic;
+    } else {
+      setState(() {
+        if (grabbing) {
+          cursor = SystemMouseCursors.grabbing;
+        } else {
+          cursor = SystemMouseCursors.grab;
+        }
+      });
     }
     return Card(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: maxHeight
-        ),
+        constraints: BoxConstraints(maxHeight: maxHeight),
         child: MouseRegion(
           cursor: cursor,
           child: Container(
             key: _containerKey,
-            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(
+              vertical: 8.0,
+              horizontal: 16.0,
+            ),
             width: width,
             height: height,
             child: SingleChildScrollView(
@@ -485,7 +507,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
                 children: [
                   // if (imageUrl != null) Image.network(imageUrl!),
                   if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-                  MarkdownBody(data: snippet.contentMarkdown)
+                  MarkdownBody(data: snippet.contentMarkdown),
                 ],
               ),
             ),
@@ -497,10 +519,12 @@ class _SnippetWidgetState extends State<SnippetWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (active) {
+    if (preview) {
+      return uiCard();
+    } else {
       final width = MediaQuery.of(context).size.width;
       final height = MediaQuery.of(context).size.height;
-      
+
       // if (context.size != null) {
       //   snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
       //   snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
@@ -521,8 +545,14 @@ class _SnippetWidgetState extends State<SnippetWidget> {
             setState(() {
               snippet.xPosition += details.delta.dx;
               snippet.yPosition += details.delta.dy;
-              snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
-              snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
+              snippet.xPosition = snippet.xPosition.clamp(
+                0.0,
+                width - context.size!.width,
+              );
+              snippet.yPosition = snippet.yPosition.clamp(
+                0.0,
+                height - context.size!.height,
+              );
             });
           },
           onPanEnd: (_) {
@@ -537,26 +567,18 @@ class _SnippetWidgetState extends State<SnippetWidget> {
               uiCard(),
               GestureDetector(
                 onPanUpdate: (details) {
-                  _onScale.call(
-                    details.delta.dx,
-                    details.delta.dy
-                  );
+                  _onScale.call(details.delta.dx, details.delta.dy);
                 },
                 onPanEnd: (_) => onPanEnd!(),
                 child: MouseRegion(
                   cursor: SystemMouseCursors.resizeUpLeftDownRight,
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                  )
-                )
+                  child: SizedBox(width: 16, height: 16),
+                ),
               ),
             ],
           ),
         ),
       );
-    } else {
-      return uiCard();
     }
   }
 }
