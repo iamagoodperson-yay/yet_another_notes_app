@@ -147,7 +147,7 @@ class _HomePageState extends State<HomePage> {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Edit'),
+            child: const Text('Save'),
           ),
           SimpleDialogOption(
             onPressed: () {

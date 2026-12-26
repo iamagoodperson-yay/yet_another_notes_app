@@ -109,7 +109,7 @@ class _CanvasPageState extends State<CanvasPage> {
               width: -1,
               height: -1,
             ),
-            preview: false,
+            preview: true,
           ),
         ),
     ],
@@ -189,7 +189,7 @@ class _CanvasPageState extends State<CanvasPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('Are you sure you want to delete this snippet:'),
-            SnippetWidget(snippet: snippet, preview: false),
+            SnippetWidget(snippet: snippet, preview: true),
           ],
         ),
         actions: [
@@ -307,7 +307,7 @@ class _CanvasPageState extends State<CanvasPage> {
               return SnippetWidget(
                 key: ValueKey(snippet.id),
                 snippet: snippet,
-                preview: true,
+                preview: false,
                 onPanDown: (snippet) => onPanDown(snippet),
                 onPanEnd: () => _save(),
                 editSnippetDialog: (context, snippet) =>
