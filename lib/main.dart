@@ -57,6 +57,12 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  void _deleteCanvas(String id) {
+    setState(() {
+      canvases.removeWhere((canvas) => canvas.id == id);
+    });
+  }
+
   void _openCanvasPage(Canvas canvas) {
     Navigator.push(
       context,
@@ -107,6 +113,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void editCanvasDialog(BuildContext context, Canvas canvas) {
+    _canvasTitleController.text = canvas.title;
     showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
@@ -127,7 +134,9 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           SimpleDialogOption(
-            onPressed: () {},
+            onPressed: () {
+              deleteCanvasDialog(context, canvas);
+            },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
           SimpleDialogOption(
@@ -149,6 +158,32 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+    );
+  }
+
+  void deleteCanvasDialog(BuildContext context, Canvas canvas) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Delete Canvas'),
+        content: Text('Are you sure you want to delete \'${canvas.title}\'?'),
+        actions: [
+          SimpleDialogOption(
+            onPressed: () {
+              _deleteCanvas(canvas.id);
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text('Cancel'),
+          ),
+        ]
+      )
     );
   }
 
