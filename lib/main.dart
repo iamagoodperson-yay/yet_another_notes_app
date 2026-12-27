@@ -180,6 +180,7 @@ class _HomePageState extends State<HomePage> {
 
   void editCanvasDialog(BuildContext context, Canvas canvas) {
     _canvasTitleController.text = canvas.title;
+    _selectedColor = canvas.color;
     showDialog(
       context: context,
       builder: (BuildContext context) => StatefulBuilder(
