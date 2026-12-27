@@ -1,13 +1,16 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:yet_another_notes_app/views/canvas.dart';
 
 class Canvas {
-  final String id = UniqueKey().toString();
+  String id;
   String title;
   Color color;
 
-  Canvas({required this.title, required this.color});
+  Canvas({required this.id, required this.title, required this.color});
 }
 
 void main() {
@@ -40,14 +43,15 @@ class _HomePageState extends State<HomePage> {
   late final TextEditingController _canvasTitleController;
   Color? _selectedColor;
 
-  final List<Canvas> canvases = [
-    Canvas(title: 'Canvas 1', color: Colors.orangeAccent),
+  List<Canvas> canvases = [
+    Canvas(id: UniqueKey().toString(), title: 'Canvas 1', color: Colors.orangeAccent),
   ];
 
   void _addCanvas(String title, Color color) {
     setState(() {
-      canvases.add(Canvas(title: title, color: color));
+      canvases.add(Canvas(id: UniqueKey().toString(), title: title, color: color));
     });
+    _save();
   }
 
   void _editCanvas(String id, String newTitle, Color newColor) {
@@ -56,12 +60,14 @@ class _HomePageState extends State<HomePage> {
       canvas.title = newTitle;
       canvas.color = newColor;
     });
+    _save();
   }
 
   void _deleteCanvas(String id) {
     setState(() {
       canvases.removeWhere((canvas) => canvas.id == id);
     });
+    _save();
   }
 
   void _resetState() {
@@ -79,7 +85,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Form canvasForm(StateSetter setDialogState) {
-    final List<MaterialAccentColor> colorList = [
+    final List<Color> colorList = [
       Colors.redAccent,
       Colors.orangeAccent,
       Colors.yellowAccent,
@@ -242,11 +248,40 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final canvasStrings = prefs.getStringList('canvases');
+    if (canvasStrings != null) {
+      setState(() {
+        final canvasList = canvasStrings.map((canvasString) {
+          final canvasMap = jsonDecode(canvasString);
+          return Canvas(
+            id: canvasMap['id'],
+            title: canvasMap['title'],
+            color: Color(canvasMap['color']),
+          );
+        }).toList();
+        canvases = canvasList;
+      });
+    }
+  }
+
+  void _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    final canvasList = canvases.map((canvas) => jsonEncode({
+      'id' : canvas.id,
+      'title' : canvas.title,
+      'color' : canvas.color.toARGB32(),
+    })).toList();
+    await prefs.setStringList('canvases', canvasList);
+  }
+
   @override
   void initState() {
     super.initState();
 
     _canvasTitleController = TextEditingController();
+    _load();
   }
 
   @override
