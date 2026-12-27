@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yet_another_notes_app/views/canvas.dart';
 
 class Canvas {
-  final String id = DateTime.now().toString();
+  final String id = UniqueKey().toString();
   String title;
   Color color;
 
-  Canvas({required this.title, this.color = Colors.orangeAccent});
+  Canvas({required this.title, required this.color});
 }
 
 void main() {
@@ -36,30 +36,38 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late final TextEditingController _canvasTitleController;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _canvasTitleController;
+  Color? _selectedColor;
 
   final List<Canvas> canvases = [
-    Canvas(title: 'Canvas 1'),
-    Canvas(title: 'Canvas 2', color: Colors.blueAccent),
+    Canvas(title: 'Canvas 1', color: Colors.orangeAccent),
   ];
 
-  void _addCanvas(String title) {
+  void _addCanvas(String title, Color color) {
     setState(() {
-      canvases.add(Canvas(title: title));
+      canvases.add(Canvas(title: title, color: color));
     });
   }
 
-  void _editCanvas(String id, String newTitle) {
+  void _editCanvas(String id, String newTitle, Color newColor) {
     final canvas = canvases.firstWhere((canvas) => canvas.id == id);
     setState(() {
       canvas.title = newTitle;
+      canvas.color = newColor;
     });
   }
 
   void _deleteCanvas(String id) {
     setState(() {
       canvases.removeWhere((canvas) => canvas.id == id);
+    });
+  }
+
+  void _resetState() {
+    setState(() {
+      _canvasTitleController.clear();
+      _selectedColor = null;
     });
   }
 
@@ -70,56 +78,96 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Form canvasForm() => Form(
-    key: _formKey,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextFormField(
-          controller: _canvasTitleController,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-            labelText: 'Canvas Title',
+  Form canvasForm(StateSetter setDialogState) {
+    final List<MaterialAccentColor> colorList = [
+      Colors.redAccent,
+      Colors.orangeAccent,
+      Colors.yellowAccent,
+      Colors.greenAccent,
+      Colors.blueAccent,
+      Colors.purpleAccent,
+      Colors.deepPurpleAccent,
+    ];
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextFormField(
+            controller: _canvasTitleController,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'Canvas Title',
+            ),
+            autofocus: true,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter a title';
+              } else {
+                return null;
+              }
+            },
           ),
-          autofocus: true,
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'Please enter a title';
-            } else {
-              return null;
-            }
-          },
-        ),
-      ]
-    ),
-  );
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('Background color:'),
+              ...colorList.map((color) => IconButton(
+                color: color.withValues(alpha: 0.8),
+                onPressed: ()  {
+                  setDialogState(() {
+                    if (_selectedColor == color) {
+                      _selectedColor = null;
+                    } else {
+                      _selectedColor = color;
+                    }
+                  });
+                },
+                isSelected: _selectedColor == color,
+                selectedIcon: const Icon(Icons.circle_outlined),
+                icon: const Icon(Icons.circle),
+              )),
+            ]
+          ),
+        ]
+      ),
+    );
+  }
 
   void addCanvasDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text('Add Canvas'),
-        content: canvasForm(),
-        actions: [
-          SimpleDialogOption(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _addCanvas(_canvasTitleController.text);
-                _canvasTitleController.clear();
+      builder: (BuildContext context) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setDialogState) => AlertDialog(
+          title: const Text('Add Canvas'),
+          content: canvasForm(setDialogState),
+          actions: [
+            SimpleDialogOption(
+              onPressed: () {
+                if (_formKey.currentState!.validate()) {
+                  if (_selectedColor == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please select a background color')),
+                    );
+                  } else {
+                    _addCanvas(_canvasTitleController.text, _selectedColor!);
+                    _resetState();
+                    Navigator.pop(context);
+                  }
+                }
+              },
+              child: const Text('Add'),
+            ),
+            SimpleDialogOption(
+              onPressed: () {
+                _resetState();
                 Navigator.pop(context);
-              }
-            },
-            child: const Text('Add'),
-          ),
-          SimpleDialogOption(
-            onPressed: () {
-              _canvasTitleController.clear();
-              Navigator.pop(context);
-            },
-            child: const Text('Cancel'),
-          ),
-        ],
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -128,34 +176,42 @@ class _HomePageState extends State<HomePage> {
     _canvasTitleController.text = canvas.title;
     showDialog(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text('Edit Canvas Details'),
-        content: canvasForm(),
-        actions: [
-          SimpleDialogOption(
-            onPressed: () {
-              deleteCanvasDialog(context, canvas);
-            },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
-          ),
-          SimpleDialogOption(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _editCanvas(canvas.id, _canvasTitleController.text);
-                _canvasTitleController.clear();
+      builder: (BuildContext context) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setDialogState) => AlertDialog(
+          title: const Text('Edit Canvas Details'),
+          content: canvasForm(setDialogState),
+          actions: [
+            SimpleDialogOption(
+              onPressed: () {
+                deleteCanvasDialog(context, canvas);
+              },
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+            SimpleDialogOption(
+              onPressed: () {
+                if (_formKey.currentState!.validate()) {
+                  if (_selectedColor == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please select a background color')),
+                    );
+                  } else {
+                    _editCanvas(canvas.id, _canvasTitleController.text, _selectedColor!);
+                    _resetState();
+                    Navigator.pop(context);
+                  }
+                }
+              },
+              child: const Text('Save'),
+            ),
+            SimpleDialogOption(
+              onPressed: () {
+                _resetState();
                 Navigator.pop(context);
-              }
-            },
-            child: const Text('Save'),
-          ),
-          SimpleDialogOption(
-            onPressed: () {
-              _canvasTitleController.clear();
-              Navigator.pop(context);
-            },
-            child: const Text('Cancel'),
-          ),
-        ],
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
       ),
     );
   }

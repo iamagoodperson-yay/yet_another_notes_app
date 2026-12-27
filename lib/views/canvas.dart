@@ -7,7 +7,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:yet_another_notes_app/main.dart';
 
 class Snippet {
-  final String id = DateTime.now().toString();
+  final String id = UniqueKey().toString();
   String contentMarkdown;
   String? imageUrl;
 
