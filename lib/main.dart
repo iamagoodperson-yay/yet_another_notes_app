@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yet_another_notes_app/views/canvas.dart';
 
 class Canvas {
-  final String id = UniqueKey().toString();
+  final String id = DateTime.now().toString();
   String title;
   Color color;
 
@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
 }
 
 class HomePage extends StatefulWidget {
-  const new({super.key});
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -70,25 +70,37 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Form canvasForm() => Form(
+    key: _formKey,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextFormField(
+          controller: _canvasTitleController,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            labelText: 'Canvas Title',
+          ),
+          autofocus: true,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return 'Please enter a title';
+            } else {
+              return null;
+            }
+          },
+        ),
+      ]
+    ),
+  );
+
   void addCanvasDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
         title: const Text('Add Canvas'),
-        content: Form(
-          key: _formKey,
-          child: TextFormField(
-            controller: _canvasTitleController,
-            autofocus: true,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Please enter a title';
-              } else {
-                return null;
-              }
-            },
-          ),
-        ),
+        content: canvasForm(),
         actions: [
           SimpleDialogOption(
             onPressed: () {
@@ -118,20 +130,7 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (BuildContext context) => AlertDialog(
         title: const Text('Edit Canvas Details'),
-        content: Form(
-          key: _formKey,
-          child: TextFormField(
-            controller: _canvasTitleController,
-            autofocus: true,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Please enter a title';
-              } else {
-                return null;
-              }
-            },
-          ),
-        ),
+        content: canvasForm(),
         actions: [
           SimpleDialogOption(
             onPressed: () {

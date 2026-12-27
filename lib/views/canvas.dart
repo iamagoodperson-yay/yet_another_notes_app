@@ -7,7 +7,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:yet_another_notes_app/main.dart';
 
 class Snippet {
-  final String id = UniqueKey().toString();
+  final String id = DateTime.now().toString();
   String contentMarkdown;
   String? imageUrl;
 
@@ -89,12 +89,12 @@ class _CanvasPageState extends State<CanvasPage> {
     children: [
       TextField(
         controller: _contentController,
-        autofocus: true,
-        keyboardType: TextInputType.multiline,
         decoration: const InputDecoration(
           border: OutlineInputBorder(),
           labelText: 'Content',
         ),
+        autofocus: true,
+        keyboardType: TextInputType.multiline,
         minLines: 3,
         maxLines: 10,
         onChanged: (value) => setDialogState(() {}),
@@ -119,30 +119,29 @@ class _CanvasPageState extends State<CanvasPage> {
     showDialog(
       context: context,
       builder: (BuildContext context) => StatefulBuilder(
-        builder: (BuildContext context, StateSetter setDialogState) =>
-            AlertDialog(
-              title: const Text('Add Snippet'),
-              content: snippetForm(setDialogState),
-              actions: [
-                SimpleDialogOption(
-                  onPressed: () {
-                    if (_contentController.text.trim().isNotEmpty) {
-                      _addSnippet(_contentController.text);
-                      _contentController.clear();
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: const Text('Add'),
-                ),
-                SimpleDialogOption(
-                  onPressed: () {
-                    _contentController.clear();
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Cancel'),
-                ),
-              ],
+        builder: (BuildContext context, StateSetter setDialogState) => AlertDialog(
+          title: const Text('Add Snippet'),
+          content: snippetForm(setDialogState),
+          actions: [
+            SimpleDialogOption(
+              onPressed: () {
+                if (_contentController.text.trim().isNotEmpty) {
+                  _addSnippet(_contentController.text);
+                  _contentController.clear();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('Add'),
             ),
+            SimpleDialogOption(
+              onPressed: () {
+                _contentController.clear();
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -152,30 +151,29 @@ class _CanvasPageState extends State<CanvasPage> {
     showDialog(
       context: context,
       builder: (BuildContext context) => StatefulBuilder(
-        builder: (BuildContext context, StateSetter setDialogState) =>
-            AlertDialog(
-              title: const Text('Edit Snippet'),
-              content: snippetForm(setDialogState),
-              actions: [
-                SimpleDialogOption(
-                  onPressed: () {
-                    if (_contentController.text.trim().isNotEmpty) {
-                      _editSnippet(snippet.id, _contentController.text);
-                      _contentController.clear();
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: const Text('Save'),
-                ),
-                SimpleDialogOption(
-                  onPressed: () {
-                    _contentController.clear();
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Cancel'),
-                ),
-              ],
+        builder: (BuildContext context, StateSetter setDialogState) => AlertDialog(
+          title: const Text('Edit Snippet'),
+          content: snippetForm(setDialogState),
+          actions: [
+            SimpleDialogOption(
+              onPressed: () {
+                if (_contentController.text.trim().isNotEmpty) {
+                  _editSnippet(snippet.id, _contentController.text);
+                  _contentController.clear();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('Save'),
             ),
+            SimpleDialogOption(
+              onPressed: () {
+                _contentController.clear();
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -188,7 +186,7 @@ class _CanvasPageState extends State<CanvasPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Are you sure you want to delete this snippet:'),
+            const Text('Are you sure you want to delete this snippet?'),
             SnippetWidget(snippet: snippet, preview: true),
           ],
         ),
@@ -503,7 +501,6 @@ class _SnippetWidgetState extends State<SnippetWidget> {
             height: height,
             child: SingleChildScrollView(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // if (imageUrl != null) Image.network(imageUrl!),
                   if (snippet.imageUrl != null) Text(snippet.imageUrl!),
