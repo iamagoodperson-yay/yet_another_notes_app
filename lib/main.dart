@@ -40,7 +40,6 @@ class _MyAppState extends State<MyApp> {
         colorScheme: ColorScheme.fromSeed(seedColor: themeColor),
       ),
       home: HomePage(
-        themeColor: themeColor,
         themeColorCallback: colorCallback
       ),
     );
@@ -48,12 +47,10 @@ class _MyAppState extends State<MyApp> {
 }
 
 class HomePage extends StatefulWidget {
-  final Color themeColor;
   final void Function(Color) themeColorCallback;
 
   const HomePage({
     super.key,
-    required this.themeColor,
     required this.themeColorCallback
   });
 
@@ -143,7 +140,7 @@ class _HomePageState extends State<HomePage> {
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Background color:'),
+              Text('Theme color:'),
               ...colorList.map((color) => IconButton(
                 color: color.withValues(alpha: 0.8),
                 onPressed: ()  {
@@ -179,7 +176,7 @@ class _HomePageState extends State<HomePage> {
                 if (_formKey.currentState!.validate()) {
                   if (_selectedColor == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please select a background color')),
+                      const SnackBar(content: Text('Please select a theme color')),
                     );
                   } else {
                     _addCanvas(_canvasTitleController.text, _selectedColor!);
@@ -224,7 +221,7 @@ class _HomePageState extends State<HomePage> {
                 if (_formKey.currentState!.validate()) {
                   if (_selectedColor == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please select a background color')),
+                      const SnackBar(content: Text('Please select a theme color')),
                     );
                   } else {
                     _editCanvas(canvas.id, _canvasTitleController.text, _selectedColor!);
@@ -306,7 +303,6 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
-    themeColor = widget.themeColor;
     themeColorCallback = widget.themeColorCallback;
     _canvasTitleController = TextEditingController();
     _load();
@@ -323,36 +319,37 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
-      body: Wrap(
-        alignment: WrapAlignment.center,
-        children: canvases.map((canvas) {
-          return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: GestureDetector(
-              key: ValueKey(canvas.id),
-              onTap: () => _openCanvasPage(canvas),
-              onLongPress: () => editCanvasDialog(context, canvas),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
-                ),
-                decoration: BoxDecoration(
-                  color: canvas.color.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(16.0),
-                ),
-                width: size.width * 0.25,
-                height: size.height * 0.5,
-                child: Center(
-                  child: Text(
-                    canvas.title,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      body: SingleChildScrollView(
+        child: Wrap(
+          children: canvases.map((canvas) {
+            return Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: GestureDetector(
+                key: ValueKey(canvas.id),
+                onTap: () => _openCanvasPage(canvas),
+                onLongPress: () => editCanvasDialog(context, canvas),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: canvas.color.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                  width: size.width * 0.225,
+                  height: size.height * 0.475,
+                  child: Center(
+                    child: Text(
+                      canvas.title,
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => addCanvasDialog(context),

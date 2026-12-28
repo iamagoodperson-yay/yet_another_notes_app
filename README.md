@@ -16,14 +16,15 @@ Snippets!
 
 Canvas!
 - Add canvases to start taking notes
-- Change the background colour of the canvas by
+- Choose the colour of the canvas and it will bleed over to the theme when opened
+- Edit and delete canvases by long pressing on it
 
 # Demo 
 ## Run in browser here ↓
 [https://iamagoodperson-yay.github.io/yet_another_notes_app/](https://iamagoodperson-yay.github.io/yet_another_notes_app/)
 # Run locally
 - Download repo
-- Download flutter
+- Download flutter sdk
 - Get dependencies using `flutter pub get`
 - Start web server using `flutter run -d web-server`
 - Open the link given in the terminal in your browser
