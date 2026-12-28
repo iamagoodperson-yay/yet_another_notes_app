@@ -10,14 +10,16 @@ Snippets!
 - Add multiple note snippets with text and image support
 - Supports markdown for better text formatting
 - Single click to edit, double click to reset size, and long press to delete
-- Snippets autosave for future, so you can close the tab while knowing your notes are saved
+
+Freeform!
 - Drag your note snippets around by holding amd moving your cursor
 - Resize them by holding the bottom right hand corner and dragging them
 
 Canvas!
 - Add canvases to start taking notes
 - Choose the colour of the canvas and it will bleed over to the theme when opened
-- Edit and delete canvases by long pressing on it
+- Edit and delete a canvas by long pressing on them
+- Canvases autosave with all the snippets for peace of mind
 
 # Demo 
 ## Run in browser here ↓
@@ -32,5 +34,6 @@ Canvas!
 # Additional info
 Made using Dart and Flutter
 Packages used:
-- flutter_markdown_plus
 - shared_preferences
+- flutter_markdown_plus
+- file_picker
