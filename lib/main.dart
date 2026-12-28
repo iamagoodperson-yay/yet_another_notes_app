@@ -17,28 +17,54 @@ void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MyApp extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  Color themeColor = Colors.orange;
+
+  void colorCallback(Color newThemeColor) {
+    setState(() {
+      themeColor = newThemeColor;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
+        colorScheme: ColorScheme.fromSeed(seedColor: themeColor),
       ),
-      home: HomePage(),
+      home: HomePage(
+        themeColor: themeColor,
+        themeColorCallback: colorCallback
+      ),
     );
   }
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final Color themeColor;
+  final void Function(Color) themeColorCallback;
+
+  const HomePage({
+    super.key,
+    required this.themeColor,
+    required this.themeColorCallback
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
+  late Color themeColor;
+  late void Function(Color) themeColorCallback;
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _canvasTitleController;
   Color? _selectedColor;
@@ -76,6 +102,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _openCanvasPage(Canvas canvas) {
+    themeColorCallback(canvas.color);
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => CanvasPage(canvas: canvas)),
@@ -279,6 +306,8 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
+    themeColor = widget.themeColor;
+    themeColorCallback = widget.themeColorCallback;
     _canvasTitleController = TextEditingController();
     _load();
   }
@@ -292,35 +321,38 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: canvases.map((canvas) {
-            return Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: GestureDetector(
-                key: ValueKey(canvas.id),
-                onTap: () => _openCanvasPage(canvas),
-                onLongPress: () => editCanvasDialog(context, canvas),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0,
-                    vertical: 8.0,
-                  ),
-                  decoration: BoxDecoration(
-                    color: canvas.color.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(16.0),
-                  ),
+      body: Wrap(
+        alignment: WrapAlignment.center,
+        children: canvases.map((canvas) {
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: GestureDetector(
+              key: ValueKey(canvas.id),
+              onTap: () => _openCanvasPage(canvas),
+              onLongPress: () => editCanvasDialog(context, canvas),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                decoration: BoxDecoration(
+                  color: canvas.color.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(16.0),
+                ),
+                width: size.width * 0.25,
+                height: size.height * 0.5,
+                child: Center(
                   child: Text(
                     canvas.title,
-                    style: TextStyle(color: Colors.black),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          );
+        }).toList(),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => addCanvasDialog(context),
