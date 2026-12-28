@@ -1,15 +1,17 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'package:yet_another_notes_app/main.dart';
 
 class Snippet {
   final String id = UniqueKey().toString();
-  String contentMarkdown;
-  String? imageUrl;
+  String? contentMarkdown;
+  Uint8List? image;
 
   double xPosition;
   double yPosition;
@@ -18,8 +20,8 @@ class Snippet {
   double height;
 
   Snippet({
-    required this.contentMarkdown,
-    this.imageUrl,
+    this.contentMarkdown,
+    this.image,
     required this.xPosition,
     required this.yPosition,
     required this.width,
@@ -38,31 +40,52 @@ class CanvasPage extends StatefulWidget {
 
 class _CanvasPageState extends State<CanvasPage> {
   late final TextEditingController _contentController;
+  bool isTextSnippet = true;
+  Uint8List? pickedImageBytes;
 
   late final Canvas canvas;
   List<Snippet> snippets = [];
 
-  void _addSnippet(String contentMarkdown) {
-    final xPos = MediaQuery.of(context).size.width / 2;
+  void _addSnippet(String? contentMarkdown, Uint8List? imageBytes) {
     setState(() {
-      snippets.add(
-        Snippet(
-          contentMarkdown: contentMarkdown,
-          xPosition: xPos,
-          yPosition: 50,
-          width: -1,
-          height: -1,
-        ),
-      );
+      if (isTextSnippet) {
+        final xPos = MediaQuery.of(context).size.width * 0.5;
+        snippets.add(
+          Snippet(
+            contentMarkdown: contentMarkdown,
+            xPosition: xPos,
+            yPosition: 50,
+            width: -1,
+            height: -1,
+          ),
+        );
+      } else {
+        final size = MediaQuery.of(context).size * 0.5;
+        snippets.add(
+          Snippet(
+            image: imageBytes,
+            xPosition: 50,
+            yPosition: 50,
+            width: size.width,
+            height: size.height,
+          ),
+        );
+      }
     });
 
     _save();
   }
 
-  void _editSnippet(String id, String contentMarkdown) {
+  void _editSnippet(String id, String? contentMarkdown, Uint8List? imageBytes) {
     final snippet = snippets.firstWhere((snippet) => snippet.id == id);
     setState(() {
       snippet.contentMarkdown = contentMarkdown;
+      snippet.image = contentMarkdown == null ? imageBytes : null;
+      if (!isTextSnippet) {
+        final size = MediaQuery.of(context).size * 0.5;
+        snippet.width = snippet.width.clamp(50.0, size.width);
+        snippet.height = snippet.height.clamp(50.0, size.height);
+      }
     });
 
     _save();
@@ -74,32 +97,46 @@ class _CanvasPageState extends State<CanvasPage> {
     _save();
   });
 
+  void reset() {
+    _contentController.clear();
+    pickedImageBytes = null;
+    isTextSnippet = true;
+  }
+
   void onPanDown(Snippet snippet) => setState(() {
     snippets.removeWhere((s) => s.id == snippet.id);
     snippets.add(snippet);
   });
 
-  void onBackPressed() {
-    Navigator.pop(context);
-  }
-
   Column snippetForm(StateSetter setDialogState) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      TextField(
-        controller: _contentController,
-        decoration: const InputDecoration(
-          border: OutlineInputBorder(),
-          labelText: 'Content',
-        ),
-        autofocus: true,
-        keyboardType: TextInputType.multiline,
-        minLines: 3,
-        maxLines: 10,
-        onChanged: (value) => setDialogState(() {}),
+      Row(
+        children: [
+          Text('Snippet type: ${isTextSnippet ? 'Text' : 'Image'}'),
+          Switch(
+            value: isTextSnippet,
+            onChanged: (value) => setDialogState(() {
+              isTextSnippet = value;
+            }),
+          ),
+        ],
       ),
-      if (_contentController.text.isNotEmpty)
+      if (isTextSnippet)
+        TextField(
+          controller: _contentController,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            labelText: 'Text',
+          ),
+          autofocus: true,
+          keyboardType: TextInputType.multiline,
+          minLines: 3,
+          maxLines: 10,
+          onChanged: (value) => setDialogState(() {}),
+        ),
+      if (isTextSnippet && _contentController.text.isNotEmpty)
         Center(
           child: SnippetWidget(
             snippet: Snippet(
@@ -110,6 +147,26 @@ class _CanvasPageState extends State<CanvasPage> {
               height: -1,
             ),
             preview: true,
+          ),
+        ),
+      if (!isTextSnippet)
+        ElevatedButton(
+          onPressed: () async {
+            final result = await FilePicker.pickFile(type: FileType.image);
+            if (result != null) {
+              final imageBytes = await result.readAsBytes();
+              setDialogState(() {
+                pickedImageBytes = imageBytes;
+              });
+            }
+          },
+          child: const Text('Upload Image'),
+        ),
+      if (!isTextSnippet && pickedImageBytes != null)
+        Center(
+          child: Image.memory(
+            pickedImageBytes!,
+            height: MediaQuery.of(context).size.height * 0.4,
           ),
         ),
     ],
@@ -125,10 +182,26 @@ class _CanvasPageState extends State<CanvasPage> {
           actions: [
             SimpleDialogOption(
               onPressed: () {
-                if (_contentController.text.trim().isNotEmpty) {
-                  _addSnippet(_contentController.text);
-                  _contentController.clear();
-                  Navigator.pop(context);
+                if (isTextSnippet) {
+                  if (_contentController.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please enter some text')),
+                    );
+                  } else {
+                    _addSnippet(_contentController.text, null);
+                    reset();
+                    Navigator.pop(context);
+                  }
+                } else {
+                  if (pickedImageBytes == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please upload an image')),
+                    );
+                  } else {
+                    _addSnippet(null, pickedImageBytes);
+                    reset();
+                    Navigator.pop(context);
+                  }
                 }
               },
               child: const Text('Add'),
@@ -147,7 +220,13 @@ class _CanvasPageState extends State<CanvasPage> {
   }
 
   void editSnippetDialog(BuildContext context, Snippet snippet) {
-    _contentController.text = snippet.contentMarkdown;
+    if (snippet.contentMarkdown != null) {
+      _contentController.text = snippet.contentMarkdown!;
+      isTextSnippet = true;
+    } else {
+      pickedImageBytes = snippet.image;
+      isTextSnippet = false;
+    }
     showDialog(
       context: context,
       builder: (BuildContext context) => StatefulBuilder(
@@ -157,10 +236,26 @@ class _CanvasPageState extends State<CanvasPage> {
           actions: [
             SimpleDialogOption(
               onPressed: () {
-                if (_contentController.text.trim().isNotEmpty) {
-                  _editSnippet(snippet.id, _contentController.text);
-                  _contentController.clear();
-                  Navigator.pop(context);
+                if (isTextSnippet) {
+                  if (_contentController.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please enter some text')),
+                    );
+                  } else {
+                    _editSnippet(snippet.id, _contentController.text, null);
+                    reset();
+                    Navigator.pop(context);
+                  }
+                } else {
+                  if (pickedImageBytes == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please upload an image')),
+                    );
+                  } else {
+                    _editSnippet(snippet.id, null, pickedImageBytes);
+                    reset();
+                    Navigator.pop(context);
+                  }
                 }
               },
               child: const Text('Save'),
@@ -242,41 +337,46 @@ class _CanvasPageState extends State<CanvasPage> {
 
   void _load() async {
     final prefs = await SharedPreferences.getInstance();
+
     final snippetStrings = prefs.getStringList(canvas.id) ?? [];
     setState(() {
       final snippetList = snippetStrings.map((snippetString) {
         final snippetMap = jsonDecode(snippetString);
+        final encodedImage = snippetMap['image'] as String?;
+        final imageBytes =
+            encodedImage == null ? null : base64Decode(encodedImage);
+
         return Snippet(
           contentMarkdown: snippetMap['contentMarkdown'],
-          imageUrl: snippetMap['imageUrl'],
+          image: imageBytes,
           xPosition: snippetMap['xPosition'],
           yPosition: snippetMap['yPosition'],
           width: snippetMap['width'],
           height: snippetMap['height'],
         );
       }).toList();
+
       snippets = snippetList;
     });
   }
 
   void _save() async {
     final prefs = await SharedPreferences.getInstance();
-    final snippetStrings = snippets
-        .map(
-          (snippet) => jsonEncode({
-            'contentMarkdown': snippet.contentMarkdown,
-            'imageUrl': snippet.imageUrl,
-            'xPosition': snippet.xPosition,
-            'yPosition': snippet.yPosition,
-            'width': snippet.width,
-            'height': snippet.height,
-          }),
-        )
-        .toList();
-    await prefs.setStringList(
-      canvas.id,
-      snippetStrings,
-    ); // change to canvas_(kono canvas ID)
+
+    final snippetStrings = await Future.wait(
+      snippets.map((snippet) async {
+        return jsonEncode({
+          'contentMarkdown': snippet.contentMarkdown,
+          'image': snippet.image == null ? null : base64Encode(snippet.image!),
+          'xPosition': snippet.xPosition,
+          'yPosition': snippet.yPosition,
+          'width': snippet.width,
+          'height': snippet.height,
+        });
+      }),
+    );
+
+    await prefs.setStringList(canvas.id, snippetStrings);
   }
 
   @override
@@ -342,7 +442,7 @@ class _CanvasPageState extends State<CanvasPage> {
             left: 16.0,
             top: 16.0,
             child: IconButton(
-              onPressed: onBackPressed,
+              onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.arrow_back),
             ),
           ),
@@ -412,30 +512,34 @@ class _SnippetWidgetState extends State<SnippetWidget> {
 
   void _resetSnippet() {
     setState(() {
-      snippet.width = -1;
-      snippet.height = -1;
+      if (snippet.contentMarkdown != null) {
+        snippet.width = -1;
+        snippet.height = -1;
+      } else {
+        final size = MediaQuery.of(context).size * 0.5;
+        snippet.width = size.width;
+        snippet.height = size.height;
+      }
     });
   }
 
   void _onScale(double dx, double dy) {
     if (preview) return;
-    if (snippet.width == -1 || snippet.height == -1) {
-      setState(() {
-        final RenderBox box =
-            _containerKey.currentContext!.findRenderObject() as RenderBox;
+    setState(() {
+      if (snippet.width == -1 || snippet.height == -1) {
+        final RenderBox box = _containerKey.currentContext!.findRenderObject() as RenderBox;
 
         snippet.width = box.size.width;
         snippet.height = box.size.height;
-      });
-    } else {
-      setState(() {
+      } else {
         snippet.width += dx;
         snippet.height += dy;
 
-        snippet.width = snippet.width.clamp(50.0, double.infinity);
-        snippet.height = snippet.height.clamp(50.0, double.infinity);
-      });
-    }
+        final size = MediaQuery.of(context).size;
+        snippet.width = snippet.width.clamp(50.0, size.width);
+        snippet.height = snippet.height.clamp(50.0, size.height);
+      }
+    });
   }
 
   @override
@@ -486,6 +590,7 @@ class _SnippetWidgetState extends State<SnippetWidget> {
         }
       });
     }
+
     return Card(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
@@ -503,8 +608,8 @@ class _SnippetWidgetState extends State<SnippetWidget> {
               child: Column(
                 children: [
                   // if (imageUrl != null) Image.network(imageUrl!),
-                  if (snippet.imageUrl != null) Text(snippet.imageUrl!),
-                  MarkdownBody(data: snippet.contentMarkdown),
+                  if (snippet.image != null) Image.memory(snippet.image!),
+                  if (snippet.contentMarkdown != null) MarkdownBody(data: snippet.contentMarkdown!),
                 ],
               ),
             ),
@@ -521,11 +626,6 @@ class _SnippetWidgetState extends State<SnippetWidget> {
     } else {
       final width = MediaQuery.of(context).size.width;
       final height = MediaQuery.of(context).size.height;
-
-      // if (context.size != null) {
-      //   snippet.xPosition = snippet.xPosition.clamp(0.0, width - context.size!.width);
-      //   snippet.yPosition = snippet.yPosition.clamp(0.0, height - context.size!.height);
-      // }
 
       return Positioned(
         left: snippet.xPosition,

@@ -43,9 +43,7 @@ class _HomePageState extends State<HomePage> {
   late final TextEditingController _canvasTitleController;
   Color? _selectedColor;
 
-  List<Canvas> canvases = [
-    Canvas(id: UniqueKey().toString(), title: 'Canvas 1', color: Colors.orangeAccent),
-  ];
+  List<Canvas> canvases = [];
 
   void _addCanvas(String title, Color color) {
     setState(() {
